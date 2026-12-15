@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_rename_vars",
+  "source_file": "Macro-Remove special Chars.sas",
+  "source_blob_sha": "f7f87c6dc59aca14e48a7c1a7939ecd3437e8a5a",
+  "source_commit": "9dd836b698a78963578e96aa426e2540ef17f934",
+  "notes": "unmodified; autoexec supplies a small HAVE table with hyphenated numeric names, the macro renames them"
+}

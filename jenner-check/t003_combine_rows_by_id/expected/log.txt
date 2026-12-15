@@ -1,0 +1,46 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          data input_table;
+5          	infile cards missover dsd;
+6          	input ID Year Value1 Value2 Value3;
+7          	datalines;
+17         ;
+18         run;
+
+NOTE: The data set WORK.INPUT_TABLE has 9 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20         data output2;
+21         set input_table;
+22         by id;
+23         retain max_year max_1 max_2 max_3;
+24         if not missing(Year) then max_year=max(Year);
+25         if not missing(Value1) then max_1=max(Value1);
+26         if not missing(Value2) then max_2=max(Value2);
+27         if not missing(Value3) then max_3=max(Value3);
+28         drop year value1 value2 value3;
+29         if not missing(max_year) and not missing(max_1) and not missing(max_2) and not missing(max_3) then output;
+30         rename max_year=year max_1=value1 max_2=value2 max_3=value3;
+31         run;
+
+NOTE: There were 9 observations read from the data set WORK.INPUT_TABLE.
+NOTE: The data set WORK.OUTPUT2 has 7 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+32         proc print data=output2; run;
+
+NOTE: There were 7 observations read from the data set WORK.OUTPUT2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

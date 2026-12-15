@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_drop_all_zero_columns",
+  "source_file": "Deleting all columns with only 0s - code sample.sas",
+  "source_blob_sha": "dcb814f6e0b6a5360d95b9440499edbe254e80a6",
+  "source_commit": "9dd836b698a78963578e96aa426e2540ef17f934",
+  "notes": "unmodified; autoexec supplies a 4-row mylib.charges_q2 in the current directory"
+}

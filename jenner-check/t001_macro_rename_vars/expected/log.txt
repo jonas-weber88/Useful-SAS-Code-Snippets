@@ -1,0 +1,68 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample input: numeric columns with hyphens in their names */
+5          options validvarname=any;
+NOTE: Option VALIDVARNAME changed to ANY.
+6          data have;
+7            input "a-1"n "b-2"n c;
+8            datalines;
+12         ;
+13         run;
+
+NOTE: The data set WORK.HAVE has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         /*Macro to remove special characters*/;
+15         %macro rename_vars(table);
+16         	%local rename_list sqlobs;
+17
+18         	proc sql noprint;
+19         		select catx('=', nliteral(name), nliteral(translate(trim(name), '_', '-')))
+20         			into :rename_list separated by ' ' from sashelp.vcolumn where
+21         			libname=%upcase("%scan(work.&table,-2,.)") and
+22         			memname=%upcase("%scan(&table,-1,.)") and indexc(trim(name), '-') and
+23         			type="num";
+24         	quit;
+25
+26         	%if &sqlobs %then
+27         		%do;
+28
+29         			proc datasets lib=%scan(WORK.&table, -2);
+30         				modify %scan(&table, -1);
+31         				rename &rename_list;
+32         				run;
+33         			quit;
+34
+35         		%end;
+36         %mend rename_vars;
+37         %rename_vars(have);
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_6bcb2501c21a498883f8a75ae4226f07/work/177283fb-3d5c-487a-a7a9-cb893096e5a0
+       Filename           /tmp/work/r_6bcb2501c21a498883f8a75ae4226f07/work/177283fb-3d5c-487a-a7a9-cb893096e5a0
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    HAVE                             DATA               3KB  12/15/2026 06:43:58
+
+NOTE: Renaming variable a-1 to a_1.
+NOTE: Renaming variable b-2 to b_2.
+NOTE: MODIFY was successful for WORK.HAVE.DATA.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

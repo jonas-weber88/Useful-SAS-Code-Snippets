@@ -1,0 +1,109 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample input standing in for mylib.charges_q2 */
+5          libname mylib ".";
+NOTE: Libref MYLIB was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_cb615b84aa5c4338b63a2a1219c17067
+6          data mylib.charges_q2;
+7            input id charge_a charge_b charge_c charge_d;
+8            datalines;
+13         ;
+14         run;
+
+NOTE: The data set MYLIB.CHARGES_Q2 has 4 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         /***************************DELETING NON-Q CHARGES IN Q FILES***************************************/
+16         data have;
+17         set mylib.charges_q2;
+18         run;
+
+NOTE: There were 4 observations read from the data set MYLIB.CHARGES_Q2.
+NOTE: The data set WORK.HAVE has 4 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+19
+20         /*Macro to remove sepcial character '-'*/
+21         %macro rename_vars(table);
+22         	%local rename_list sqlobs;
+23
+24         	proc sql noprint;
+25         		select catx('=', nliteral(name), nliteral(translate(trim(name), '_', '-')))
+26         			into :rename_list separated by ' ' from sashelp.vcolumn where
+27         			libname=%upcase("%scan(work.&table,-2,.)") and
+28         			memname=%upcase("%scan(&table,-1,.)") and indexc(trim(name), '-') and
+29         			type="num";
+30         	quit;
+31
+32         	%if &sqlobs %then
+33         		%do;
+34
+35         			proc datasets lib=%scan(WORK.&table, -2);
+36         				modify %scan(&table, -1);
+37         				rename &rename_list;
+38         				run;
+39         			quit;
+40
+41         		%end;
+42         %mend rename_vars;
+43         %rename_vars(have);
+NOTE: No rows were selected.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+44
+45         /*Delete Charges with no 1s in Q files*/
+46         proc sql noprint;
+47         	select catx(' ', 'sum(', nliteral(name), ') as', nliteral(name)) into : list separated by ',' from
+48         		dictionary.columns where libname='WORK' and memname='HAVE' and type='num';
+49         	create table temp as select &list from have;
+NOTE: Table WORK.TEMP created, with 1 rows and 5 columns.
+50         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+51
+52         data _null_;
+53         	set temp;
+54         	length _list $ 4000;
+55         	array _x{*} _numeric_;
+56
+57         	do i=1 to dim(_x);
+58
+59         		if _x{i} = 0 then
+60         			_list=catx(' ', _list, nliteral(vname(_x{i})));
+61         	end;
+62         	call symputx('drop', _list);
+63         run;
+
+NOTE: There were 1 observations read from the data set WORK.TEMP.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64
+65         data want;
+66         	set have(drop=&drop);
+67         run;
+
+NOTE: There were 4 observations read from the data set WORK.HAVE.
+NOTE: The data set WORK.WANT has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

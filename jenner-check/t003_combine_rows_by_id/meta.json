@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_combine_rows_by_id",
+  "source_file": "Combining rows by ID - Data step for Data plan.sas",
+  "source_blob_sha": "9e476f42a9754614f7b3ad8c99c211d510dfa364",
+  "source_commit": "9dd836b698a78963578e96aa426e2540ef17f934",
+  "notes": "the DATA steps with the CAS session/promote statements omitted and public. libref dropped so the tables live in WORK; a PROC PRINT added to show the result"
+}
